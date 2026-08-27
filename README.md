@@ -1,3 +1,5 @@
+![](/image1.png)
+
 # Learn Hugging Face
 
 A practical course for the Hugging Face website, CLI, Python libraries, and model retraining (fine-tuning). Work through modules in order. Each module has goals, steps, and a checkpoint.
