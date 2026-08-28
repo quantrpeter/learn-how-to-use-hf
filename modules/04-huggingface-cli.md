@@ -42,8 +42,8 @@ Cache location (Linux/macOS): `~/.cache/huggingface/hub/`
 Inspect cache:
 
 ```bash
-hf cache scan
-hf cache delete --help
+hf cache list
+hf cache rm --help
 ```
 
 ## 4.3 Upload
