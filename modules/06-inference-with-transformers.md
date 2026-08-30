@@ -15,6 +15,8 @@ This is the default way to **use** a model on your machine.
 
 ## 6.1 The `pipeline` (start here)
 
+!!! [transformers library](https://github.com/huggingface/transformers) is from huggingface
+
 ```python
 from transformers import pipeline
 
@@ -25,6 +27,44 @@ classifier = pipeline(
 print(classifier("I love this course."))
 print(classifier(["great movie", "terrible acting"]))
 ```
+
+GPT-style **completion** (`text-generation` — decoder-only). The model continues the prompt:
+
+```python
+generator = pipeline(
+    "text-generation",
+    model="openai-community/gpt2",
+)
+print(generator("Hugging Face makes it easy to", max_new_tokens=32))
+```
+
+T5-style **text-to-text** (`text2text-generation` — encoder-decoder). Prefix the input with the task:
+
+```python
+t2t = pipeline(
+    "text2text-generation",
+    model="google-t5/t5-small",
+)
+print(t2t("translate English to German: Hugging Face is a community."))
+print(t2t("summarize: Pipelines wrap tokenizer, model, and post-processing into one call."))
+```
+
+Dedicated **summarization** (BART / T5 fine-tuned for that task — long → short):
+
+```python
+summarizer = pipeline(
+    "summarization",
+    model="facebook/bart-large-cnn",
+)
+article = (
+    "Hugging Face hosts models, datasets, and Spaces. "
+    "The transformers library loads a checkpoint and runs inference with a pipeline. "
+    "You can also load the tokenizer and model yourself when you need more control."
+)
+print(summarizer(article, max_length=40, min_length=15, do_sample=False))
+```
+
+`text-generation` appends tokens. `text2text-generation` rewrites the whole input. `summarization` is a specialized text2text task with length controls.
 
 Common pipeline tasks:
 
