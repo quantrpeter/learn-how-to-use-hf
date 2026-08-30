@@ -108,6 +108,19 @@ pred = logits.argmax(dim=-1).item()
 print(model.config.id2label[pred], logits.softmax(dim=-1))
 ```
 
+You already ran the model with `pipeline` in 6.1. You still need `Auto*` because **`pipeline` is a wrapper around `Auto*`**, not a replacement.
+
+`pipeline("sentiment-analysis", model=...)` does three jobs for you: load tokenizer + model (`AutoTokenizer` + `AutoModelForSequenceClassification`), run the forward pass, and turn logits into `[{label, score}]`. That is the right default for “give me an answer.”
+
+Drop down to `Auto*` when the wrapper is in the way:
+
+- You need **raw tensors** (logits, hidden states, token probabilities) — training, custom thresholds, calibration
+- You want a **different decode path** than the pipeline’s (chat template in 6.4, beam search, constrained decoding)
+- You will **fine-tune** later ([Module 11](11-fine-tune-with-trainer.md)) — `Trainer` takes a model + tokenizer, not a pipeline
+- You need to **inspect or change** `config` before the forward pass
+
+Rule: start with `pipeline`. Switch to `Auto*` when you must touch tensors, config, or training. `pipeline` still calls `Auto*` internally — you are just doing those steps yourself.
+
 `Auto*` is a **factory**, not a model. `from_pretrained(model_id)` downloads the repo (or reads the cache), opens `config.json`, and constructs the matching tokenizer / architecture. You write `AutoModelForSequenceClassification` once; Hugging Face maps `model_type` to `DistilBertForSequenceClassification`, `RobertaForSequenceClassification`, and so on. Prefer `Auto*` over importing a concrete class by hand — the same snippet works when you swap the Hub id.
 
 The head in the name must match the task:
@@ -128,17 +141,6 @@ The head in the name must match the task:
 | `model_type` | Architecture family (`distilbert`, `bert`, `qwen2`, `t5`, …) — this is what `Auto*` looks up |
 | `architectures` | Concrete class name saved at train time |
 | `vocab_size` | Tokenizer vocabulary size |
-**dtype** (data type) is the numeric format of each weight and activation. It is not the device. Device is *where* tensors live (`cpu` / `cuda`); dtype is *how many bits* each number uses.
-
-| dtype | Bits | Typical use |
-|-------|------|-------------|
-| `torch.float32` (`fp32`) | 32 | Default on CPU. Safest, largest memory. |
-| `torch.float16` (`fp16`) | 16 | NVIDIA GPUs. ~2× less VRAM, faster matmuls. Can overflow on some ops. |
-| `torch.bfloat16` (`bf16`) | 16 | Ampere+ GPUs / recent CPUs. Same range as fp32, less precision. Often the better 16-bit default. |
-| `torch.int8` / 4-bit | 8 / 4 | Quantization ([Module 12](12-lora-qlora.md)) — extra setup, not a `torch_dtype=` swap. |
-
-`pipeline(..., torch_dtype=dtype)` casts the loaded weights. A 0.5B model in fp16 is roughly half the RAM of fp32. CPU usually stays on `float32` (fp16 math is slow or missing). CUDA can use `float16` or `bfloat16`.
-
 | `hidden_size` / `num_hidden_layers` / `num_attention_heads` | Width and depth |
 | `max_position_embeddings` | Context length the model was built for |
 | `num_labels` | How many classes the classification head has |
@@ -164,6 +166,17 @@ pipe = pipeline(
 )
 print(pipe("Explain tokenization in one sentence.", max_new_tokens=64))
 ```
+
+**dtype** (data type) is the numeric format of each weight and activation. It is not the device. Device is *where* tensors live (`cpu` / `cuda`); dtype is *how many bits* each number uses.
+
+| dtype | Bits | Typical use |
+|-------|------|-------------|
+| `torch.float32` (`fp32`) | 32 | Default on CPU. Safest, largest memory. |
+| `torch.float16` (`fp16`) | 16 | NVIDIA GPUs. ~2× less VRAM, faster matmuls. Can overflow on some ops. |
+| `torch.bfloat16` (`bf16`) | 16 | Ampere+ GPUs / recent CPUs. Same range as fp32, less precision. Often the better 16-bit default. |
+| `torch.int8` / 4-bit | 8 / 4 | Quantization ([Module 12](12-lora-qlora.md)) — extra setup, not a `torch_dtype=` swap. |
+
+`pipeline(..., torch_dtype=dtype)` casts the loaded weights. A 0.5B model in fp16 is roughly half the RAM of fp32. CPU usually stays on `float32` (fp16 math is slow or missing). CUDA can use `float16` or `bfloat16`.
 
 Notes:
 
