@@ -119,7 +119,7 @@ Drop down to `Auto*` when the wrapper is in the way:
 - You will **fine-tune** later ([Module 11](11-fine-tune-with-trainer.md)) — `Trainer` takes a model + tokenizer, not a pipeline
 - You need to **inspect or change** `config` before the forward pass
 
-*** Rule: start with `pipeline`. Switch to `Auto*` when you must touch tensors, config, or training. `pipeline` still calls `Auto*` internally — you are just doing those steps yourself. ***
+**Rule: start with `pipeline`. Switch to `Auto*` when you must touch tensors, config, or training. `pipeline` still calls `Auto*` internally — you are just doing those steps yourself.**
 
 `Auto*` is a **factory**, not a model. `from_pretrained(model_id)` downloads the repo (or reads the cache), opens `config.json`, and constructs the matching tokenizer / architecture. You write `AutoModelForSequenceClassification` once; Hugging Face maps `model_type` to `DistilBertForSequenceClassification`, `RobertaForSequenceClassification`, and so on. Prefer `Auto*` over importing a concrete class by hand — the same snippet works when you swap the Hub id.
 
