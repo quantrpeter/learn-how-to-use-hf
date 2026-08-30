@@ -31,6 +31,8 @@ print(classifier(["great movie", "terrible acting"]))
 GPT-style **completion** (`text-generation` — decoder-only). The model continues the prompt:
 
 ```python
+from transformers import pipeline
+
 generator = pipeline(
     "text-generation",
     model="openai-community/gpt2",
@@ -41,6 +43,8 @@ print(generator("Hugging Face makes it easy to", max_new_tokens=32))
 T5-style **text-to-text** (`text2text-generation` — encoder-decoder). Prefix the input with the task:
 
 ```python
+from transformers import pipeline
+
 t2t = pipeline(
     "text2text-generation",
     model="google-t5/t5-small",
@@ -52,6 +56,8 @@ print(t2t("summarize: Pipelines wrap tokenizer, model, and post-processing into 
 Dedicated **summarization** (BART / T5 fine-tuned for that task — long → short):
 
 ```python
+from transformers import pipeline
+
 summarizer = pipeline(
     "summarization",
     model="facebook/bart-large-cnn",
@@ -66,23 +72,23 @@ print(summarizer(article, max_length=40, min_length=15, do_sample=False))
 
 `text-generation` appends tokens. `text2text-generation` rewrites the whole input. `summarization` is a specialized text2text task with length controls.
 
-Common pipeline tasks:
+Common pipeline tasks (three public checkpoints each — Hub download order changes; not a quality ranking):
 
-| Task string | Typical use |
-|-------------|-------------|
-| `text-classification` / `sentiment-analysis` | Labels |
-| `token-classification` | NER |
-| `question-answering` | Extractive QA |
-| `text-generation` | GPT-style completion |
-| `text2text-generation` | T5 / BART |
-| `summarization` | Long → short |
-| `translation` | Language pair |
-| `fill-mask` | BERT-style |
-| `feature-extraction` | Embeddings |
-| `image-classification` | Vision |
-| `automatic-speech-recognition` | Whisper etc. |
+| Task string | Typical use | Example models |
+|-------------|-------------|----------------|
+| `text-classification` / `sentiment-analysis` | Labels | `distilbert/distilbert-base-uncased-finetuned-sst-2-english`<br>`ProsusAI/finbert`<br>`cardiffnlp/twitter-roberta-base-sentiment-latest` |
+| `token-classification` | NER | `dslim/bert-base-NER`<br>`dbmdz/bert-large-cased-finetuned-conll03-english`<br>`dslim/distilbert-NER` |
+| `question-answering` | Extractive QA | `deepset/roberta-base-squad2`<br>`distilbert/distilbert-base-cased-distilled-squad`<br>`deepset/tinyroberta-squad2` |
+| `text-generation` | GPT-style completion | `openai-community/gpt2`<br>`Qwen/Qwen2.5-0.5B-Instruct`<br>`Qwen/Qwen3-0.6B` |
+| `text2text-generation` | T5 / BART | `google-t5/t5-small`<br>`google-t5/t5-base`<br>`google/flan-t5-base` |
+| `summarization` | Long → short | `facebook/bart-large-cnn`<br>`sshleifer/distilbart-cnn-12-6`<br>`google/pegasus-xsum` |
+| `translation` | Language pair | `Helsinki-NLP/opus-mt-en-fr`<br>`Helsinki-NLP/opus-mt-en-de`<br>`facebook/nllb-200-distilled-600M` |
+| `fill-mask` | BERT-style | `google-bert/bert-base-uncased`<br>`FacebookAI/roberta-base`<br>`FacebookAI/xlm-roberta-base` |
+| `feature-extraction` | Embeddings | `sentence-transformers/all-MiniLM-L6-v2`<br>`BAAI/bge-small-en-v1.5`<br>`BAAI/bge-base-en-v1.5` |
+| `image-classification` | Vision | `google/vit-base-patch16-224`<br>`microsoft/resnet-50`<br>`facebook/deit-base-distilled-patch16-224` |
+| `automatic-speech-recognition` | Whisper etc. | `openai/whisper-tiny`<br>`openai/whisper-small`<br>`openai/whisper-large-v3-turbo` |
 
-The Hub model page’s **task** tag should match the pipeline you pick.
+The Hub model page’s **task** tag should match the pipeline you pick. Swap `model=` in the snippets above to try another checkpoint.
 
 ## 6.2 Load model + tokenizer yourself
 
