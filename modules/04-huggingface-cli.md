@@ -80,7 +80,7 @@ Prefer `safetensors` and `hf upload` unless you already live in git.
 
 ```bash
 hf env                  # versions, cache, token presence
-hf repo info distilbert/distilbert-base-uncased
+hf models info distilbert/distilbert-base-uncased
 ```
 
 ## Checkpoint
