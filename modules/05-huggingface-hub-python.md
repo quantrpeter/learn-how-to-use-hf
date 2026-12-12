@@ -26,11 +26,15 @@ path = hf_hub_download(
 
 # Whole repo
 local_dir = snapshot_download("distilbert/distilbert-base-uncased")
+print(f'local_dir=${local_dir}')
 
-api = HfApi()
-api.create_repo("my-first-model", exist_ok=True, private=True)
-api.upload_folder(folder_path="./my-local-folder", repo_id="<you>/my-first-model")
+#api = HfApi()
+#api.create_repo("my-first-model", exist_ok=True, private=True)
+#api.upload_folder(folder_path="./my-local-folder", repo_id="<you>/my-first-model")
 ```
+
+<img width="2084" height="147" alt="image" src="https://github.com/user-attachments/assets/32067fe9-a93f-4c33-bd56-5ce124dcc7ad" />
+
 
 ## Checkpoint
 
